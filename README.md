@@ -115,3 +115,10 @@ as admin activity, not individual administrators.
 Validate with `node --test tests/*.test.mjs tests/*.test.cjs` and `npm run build`.
 A local isolated UI harness is in `../work/annual-preview-server.cjs`; its sample
 records never reach Supabase and its writes are disabled.
+
+## Admin sessions
+Successful admin sign-in sets a signed, HttpOnly, SameSite=Strict cookie for 30 days
+(Secure in production). Reopening the same browser restores admin access. Lock Admin
+clears the cookie; changing ADMIN_PASS invalidates existing sessions. The password is
+not saved in browser storage. Clearing cookies or using another browser requires a
+new sign-in. Existing password-header API clients remain supported.
