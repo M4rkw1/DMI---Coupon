@@ -532,6 +532,13 @@ export default function Home() {
   const [tab, setTab] = useState('home');
   const [admin, setAdmin] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/validate-admin', { cache: 'no-store' })
+      .then(res => { if (!cancelled && res.ok) setIsAdmin(true); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   const [msg, setMsg] = useState('');
   const [now, setNow] = useState(new Date());
   const [form, setForm] = useState({ name: '', department: '', predictions: {} });
@@ -679,6 +686,7 @@ async function validateAdminPassword() {
         return;
       }
 
+      setAdmin('');
       setIsAdmin(true);
       setMsg('Admin unlocked ✅');
     } catch {
@@ -937,7 +945,7 @@ async function adminAction(action, payload) {
 
             {!isAdmin ? (
               <div className="adminLogin">
-                <p>Enter the admin password to unlock the control panel.</p>
+                <p>Enter the admin password to unlock the control panel. You’ll stay signed in on this device for 30 days, or until you lock Admin.</p>
 
                 <input
                   type="password"
@@ -958,10 +966,14 @@ async function adminAction(action, payload) {
                 <div className="adminBar">
                   <span>Admin unlocked ✅</span>
                   <button
-                    onClick={() => {
-                      setIsAdmin(false);
-                      setAdmin('');
-                      setMsg('Admin locked');
+                    onClick={async () => {
+                      try {
+                        const res = await fetch('/api/validate-admin', { method: 'DELETE' });
+                        if (!res.ok) throw new Error();
+                        setIsAdmin(false);
+                        setAdmin('');
+                        setMsg('Admin locked');
+                      } catch { setMsg('Unable to lock Admin. Please try again.'); }
                     }}
                   >
                     Lock Admin
