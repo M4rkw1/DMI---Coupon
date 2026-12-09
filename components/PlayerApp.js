@@ -44,7 +44,8 @@ export function RigMark() {
 }
 
 const navItems = [['home', 'Home', 'home'], ['enter coupon', 'Coupon', 'coupon'], ['leaderboard', 'Table', 'table'], ['historic winners', 'History', 'history']];
-export function PlayerHeader({ tab, onNavigate, navigation }) {
+export function PlayerHeader({ tab, onNavigate, navigation, leagueReleased = false }) {
+  const items = leagueReleased ? [...navItems, ['champions league', 'Champions League', 'table']] : navItems;
   const [menuOpen, setMenuOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState(null);
   const [installHelp, setInstallHelp] = useState(false);
@@ -64,7 +65,7 @@ export function PlayerHeader({ tab, onNavigate, navigation }) {
     <header className="playerHeader">
       <div className="playerHeaderGlass">
       <button className="playerBrand" onClick={() => onNavigate('home')} aria-label="The Rig Coupon home"><RigMark /><span><strong>THE <em>RIG</em> COUPON</strong><small>OFFSHORE FOOTBALL PREDICTIONS</small></span></button>
-      <nav className="desktopPlayerNav" aria-label="Main navigation">{navItems.map(([id, label]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => onNavigate(id)}>{label}</button>)}</nav>
+      <nav className="desktopPlayerNav" aria-label="Main navigation">{items.map(([id, label]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => onNavigate(id)}>{label}</button>)}</nav>
       <div className="playerMenuWrap">
         <button className="playerMenuButton" aria-label="More options" aria-expanded={menuOpen} aria-controls="player-menu" onClick={() => setMenuOpen(!menuOpen)}><AppIcon name="more" /></button>
         {menuOpen && <div className="playerMenu" id="player-menu" onKeyDown={e => { if (e.key === 'Escape') setMenuOpen(false); }}>
@@ -81,8 +82,9 @@ export function PlayerHeader({ tab, onNavigate, navigation }) {
   </>;
 }
 
-export function PlayerNavigation({ tab, onNavigate }) {
-  return <nav className="playerBottomNav" aria-label="Main navigation">{navItems.map(([id, label, icon]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => onNavigate(id)}><AppIcon name={icon} /><span>{label}</span></button>)}</nav>;
+export function PlayerNavigation({ tab, onNavigate, leagueReleased = false }) {
+  const items = leagueReleased ? [...navItems, ['champions league', 'Champions League', 'table']] : navItems;
+  return <nav className="playerBottomNav" aria-label="Main navigation">{items.map(([id, label, icon]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => onNavigate(id)}><AppIcon name={icon} /><span>{id === 'champions league' ? 'Champions' : label}</span></button>)}</nav>;
 }
 
 function Badge({ src, name }) {

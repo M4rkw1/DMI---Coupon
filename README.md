@@ -122,3 +122,28 @@ Successful admin sign-in sets a signed, HttpOnly, SameSite=Strict cookie for 30 
 clears the cookie; changing ADMIN_PASS invalidates existing sessions. The password is
 not saved in browser storage. Clearing cookies or using another browser requires a
 new sign-in. Existing password-header API clients remain supported.
+
+## Self-registration and Champions League weekly table
+
+Annual League release now controls self-registration and the Champions League navigation tab
+as well as public standings. It remains off until the admin's two-step release action. Direct
+registration requests are rejected while hidden. On release, players sign in, save My account
+and join for $100. The server reads their verified account/profile, creates one unpaid membership,
+and ignores client-supplied identity or payment flags. Repeated join requests are idempotent;
+concurrent joins use the existing season revision check. Existing unlinked same-name memberships
+need an explicit admin account link to preserve the old membership and points.
+
+The admin confirms annual payments in Annual League → Members & payments. Existing account-linked
+entry and score reconciliation runs after submission, result/live-score updates and league reads;
+confirmed payments also trigger reconciliation. Each coupon must be assigned to the appropriate
+2027 calendar week. Guest entries, manually paused weeks and ambiguous duplicate coupons remain
+exceptions requiring admin attention. New payments do not award already-finalised past weeks.
+Player sign-in requires the existing NEXT_PUBLIC_PLAYER_ACCOUNTS_ENABLED=true setting and account
+migrations, including migrations/20261113_annual_entry_links.sql. No new database migration is
+required for self-registration or the weekly table.
+
+Champions League → Weekly points shows Weeks 1–52 per player, with a season total, 0 for no
+qualifying entry in a finalised week and a dash for weeks awaiting results. The same table is
+available privately in Admin → Annual League → Champions League · Weekly table. The public
+projection strips account IDs, departments, private payment records and audit history. The
+existing +1 entry and +5/+3/+2 podium scoring remains unchanged by this feature.

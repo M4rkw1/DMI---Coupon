@@ -1,3 +1,4 @@
+import ChampionsLeague, { AnnualSignup } from '../components/ChampionsLeague';
 import PlayerAccount, { usePlayerAccount } from '../components/PlayerAccount';
 import PlayerProfilesAdmin from '../components/PlayerProfilesAdmin';
 import { accountsEnabled, playerToken } from '../lib/playerAuth';
@@ -527,6 +528,16 @@ const formatKickoff = (kickoff, settings = {}, selectedOnly = false) => {
 
 export default function Home() {
   const account = usePlayerAccount();
+  const [leagueReleased, setLeagueReleased] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => fetch('/api/annual-membership', { cache:'no-store' })
+      .then(r => r.ok ? r.json() : {released:false})
+      .then(j => { if(active) setLeagueReleased(j.released === true); })
+      .catch(() => { if(active) setLeagueReleased(false); });
+    refresh(); const timer = setInterval(refresh, 60000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
   const navigation = usePlayerNavigation();
   const [state, setState] = useState(null);
   const [tab, setTab] = useState('home');
@@ -558,7 +569,7 @@ export default function Home() {
   }
   useEffect(() => {
     const syncTab = () => {
-      const allowed = ['home', 'enter coupon', 'leaderboard', 'historic winners', 'old school', 'admin', 'account'];
+      const allowed = ['home', 'enter coupon', 'leaderboard', 'historic winners', 'old school', 'admin', 'account', 'champions league'];
       let value = '';
       try { value = decodeURIComponent(window.location.hash.slice(1)); } catch {}
       setTab(allowed.includes(value) ? value : 'home');
@@ -849,9 +860,10 @@ async function adminAction(action, payload) {
 
   return (
     <div data-navigation={navigation.right ? 'right' : 'standard'} className={`appShell ${tab === 'admin' ? 'adminPage' : tab === 'old school' ? 'printPage' : 'playerApp'}`}>
-      <PlayerHeader tab={tab} onNavigate={navigate} navigation={navigation} />
+      <PlayerHeader tab={tab} onNavigate={navigate} navigation={navigation} leagueReleased={leagueReleased} />
       <main className="wrap playerMain">
-        {tab === 'account' && <PlayerAccount account={account} />}
+        {tab === 'account' && <><PlayerAccount account={account} />{leagueReleased && <AnnualSignup account={account} onNavigate={navigate} />}</>}
+        {tab === 'champions league' && <ChampionsLeague account={account} onNavigate={navigate} />}
         {msg && <div className="msg" role="status">{msg}</div>}
         {loadError && <div className="playerLoadError" role="alert"><strong>Unable to refresh the coupon.</strong><p>{week.id ? 'Showing the last loaded scores. Please reconnect before submitting.' : 'Please check your connection and try again.'}</p><button onClick={load}>Try again</button></div>}
         {tab === 'leaderboard' && <WinnerBanner ranked={ranked} fixtures={fixtures} pot={pot} settings={settings} />}
@@ -997,7 +1009,7 @@ async function adminAction(action, payload) {
           </section>
         )}
       </main>
-      <PlayerNavigation tab={tab} onNavigate={navigate} />
+      <PlayerNavigation tab={tab} onNavigate={navigate} leagueReleased={leagueReleased} />
     </div>
   );
 }
