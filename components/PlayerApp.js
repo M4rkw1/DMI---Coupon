@@ -107,6 +107,32 @@ export function PlayerHome({ week, fixtures, settings, ranked, liveWeek, entries
       <section className="playerPanel"><div className="playerSectionHeading"><h2>Coupon fixtures</h2><button onClick={() => onNavigate('enter coupon')}>View coupon <span aria-hidden="true">→</span></button></div><MatchList fixtures={fixtures.slice(0, 5)} settings={settings} formatKickoff={formatKickoff} />{entriesOpen && countdown && <p className="playerSmallNote">Entries close in {countdown}</p>}</section>
       <section className="playerPanel"><div className="playerSectionHeading"><h2>Leaderboard</h2><button onClick={() => onNavigate('leaderboard')}>Full table <span aria-hidden="true">→</span></button></div><p className="playerSmallNote">{liveWeek.title || 'Current coupon'}</p>{ranked.length ? <ol className="playerMiniTable">{ranked.slice(0, 5).map((entry, i) => <li key={entry.id}><b>{position(ranked, i)}</b><span>{entry.name}<small>{entry.department}</small></span><strong>{entry.pts}<small>pts</small></strong></li>)}</ol> : <p className="playerEmpty">The leaderboard will appear when entries are received.</p>}</section>
     </div>
-    <section className="playerPanel playerRules"><details><summary>How to play & coupon rules</summary><p>{settings.rules || 'Predict each score before entries close. An exact score earns 3 points; a correct result earns 1 point.'}</p><p>Entry: {({ GBP: '£', USD: '$', EUR: '€' }[settings.currency] || settings.currency || '$')}{settings.entry_fee ?? 10}</p><img src="/whatsapp-qr.png" alt="Scan to join the coupon WhatsApp group" width="120" height="120" /></details></section>
+    <section className="playerPanel playerRules">
+      <details>
+        <summary>How to play &amp; coupon rules</summary>
+        <h2>⚽ WEEKLY COUPON RULES</h2>
+        <ol>
+          <li>Entry fee: £10 / €10 / $10 per entry.</li>
+          <li>Entry AND payment must be received before the first kick-off. No late entries or amendments.</li>
+          <li>Correct result = 1pt. Exact score = 3pts total.</li>
+          <li>Winner takes all. Joint winners share the pot equally.</li>
+          <li>Postponed or abandoned matches are void.</li>
+          <li>Cup matches: 90 minutes + stoppage time only.</li>
+          <li><strong>NO PAYMENT = NO WINNINGS. If an unpaid entry finishes first or joint first, the ENTIRE prize pot rolls over to the following week. No prize money will be paid out.</strong></li>
+        </ol>
+        <h2>🏆 CHAMPIONS LEAGUE 2027</h2>
+        <ol>
+          <li>Optional annual competition. Membership fee: $120.</li>
+          <li>League points: Entry +1, 1st +5, 2nd +3, 3rd +2.</li>
+          <li>Annual prize split: 1st 83.33% / 2nd 16.67%.</li>
+          <li>Register online. Weekly entry fees still apply.</li>
+          <li>Non-members remain eligible for weekly jackpots.</li>
+          <li>Only paid weekly entries qualify for league points.</li>
+        </ol>
+        <p><strong>18+ | Invite only | No credit | No organiser commission.</strong></p>
+        <p>Full rules &amp; registration: <a href="https://dmi-coupon.vercel.app/">https://dmi-coupon.vercel.app/</a></p>
+        <img src="/whatsapp-qr.png" alt="Scan to join the coupon WhatsApp group" width="120" height="120" />
+      </details>
+    </section>
   </div>;
 }
