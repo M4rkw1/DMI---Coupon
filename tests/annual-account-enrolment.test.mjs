@@ -67,7 +67,7 @@ test('API loads canonical profile and rejects missing profiles and conflicting s
 test('public API never returns account IDs or department in annual standings',async()=>{
   const db=database();await request(db);
   assert.deepEqual((await request(db,{admin:false,method:'GET'})).body,{released:false});
-  db.row.data.released=true;
+  db.row.data.released=true;db.row.data.selfServiceReleased=true;
   const res=await request(db,{admin:false,method:'GET'});
   assert.equal(res.body.pot,100);assert.equal(res.body.standings[0].name,profile.name);
   assert.equal(res.body.standings[0].userId,undefined);assert.equal(res.body.standings[0].department,undefined);

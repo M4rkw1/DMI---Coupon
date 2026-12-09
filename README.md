@@ -126,7 +126,8 @@ new sign-in. Existing password-header API clients remain supported.
 ## Self-registration and Champions League weekly table
 
 Annual League release now controls self-registration and the Champions League navigation tab
-as well as public standings. It remains off until the admin's two-step release action. Direct
+as well as public standings. An explicit selfServiceReleased flag defaults off, including for
+existing seasons, so older release settings cannot publish the new feature. It remains off until the admin's two-step release action. Direct
 registration requests are rejected while hidden. On release, players sign in, save My account
 and join for $100. The server reads their verified account/profile, creates one unpaid membership,
 and ignores client-supplied identity or payment flags. Repeated join requests are idempotent;

@@ -6,7 +6,7 @@ export function WeeklyLeagueTable({league}) {
   return <section className="championsWeekly"><h2>Champions League · Weekly points</h2><p>2027 · Weeks 1–52 · Each cell shows that player’s league points for the week. — awaits final results; 0 means no qualifying entry.</p><div className="annualScroll"><table><caption className="sr-only">Champions League points per player for each of the 52 weeks, with overall position and season total</caption><thead><tr><th scope="col">Player</th><th scope="col">Total</th>{Array.from({length:52},(_,i)=><th scope="col" key={i}>W{i+1}</th>)}</tr></thead><tbody>{league.standings.map((m,i)=><tr key={m.id||`${m.name}:${i}`}><th scope="row">{m.position}. {m.name}</th><td><strong>{m.points}</strong></td>{m.weeklyPoints.map((points,w)=><td key={w} className={points>1?'championsBonus':''}>{points??'—'}</td>)}</tr>)}</tbody></table></div>{!league.standings.length&&<p>No paid league members yet.</p>}</section>;
 }
 export function AdminWeeklyLeagueTable({data}) {
-  return <WeeklyLeagueTable league={publicAnnualLeague({...data,released:true})}/>;
+  return <WeeklyLeagueTable league={publicAnnualLeague({...data,released:true,selfServiceReleased:true})}/>;
 }
 export function AnnualSignup({account,onNavigate}) {
   const [status,setStatus]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[accepted,setAccepted]=useState(false);

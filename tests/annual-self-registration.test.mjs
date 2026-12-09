@@ -6,7 +6,7 @@ import { createAnnualMembershipHandler } from '../lib/annualMembershipApi.mjs';
 
 const profile={user_id:'verified-account',name:'Player',department:'Deck'};
 const context={id:'member',now:'2026-12-09T12:00:00Z',profile};
-const released=()=>({...emptyLeague(),released:true});
+const released=()=>({...emptyLeague(),released:true,selfServiceReleased:true});
 test('self-registration is blocked before release and ignores forged payment or identity',()=>{
  assert.throws(()=>changeLeague(emptyLeague(),'join',{accepted:true},context),/not open/);
  assert.throws(()=>changeLeague(released(),'join',{accepted:false},context),/Confirm/);
@@ -45,4 +45,14 @@ test('guest join is rejected; verified join is unpaid, repeated requests cannot 
 test('registration retries concurrent writes without losing other changes',async()=>{
  const db=database({conflicts:1});assert.equal((await call(db)).code,200);assert.equal(db.row.revision,3);assert.equal(db.row.data.members.length,1);
  assert.equal((await call(database({conflicts:5}))).code,409);
+});
+test('older released settings cannot publish signup or weekly points until the new release control is used',()=>{
+ const old={...emptyLeague(),released:true};delete old.selfServiceReleased;
+ assert.deepEqual(publicAnnualLeague(old),{released:false});
+ assert.throws(()=>changeLeague(old,'join',{accepted:true},context),/not open/);
+ const open=changeLeague(old,'release',{released:true},{now:'now'});
+ assert.equal(publicAnnualLeague(open).released,true);
+ assert.equal(changeLeague(open,'join',{accepted:true},context).members.length,1);
+ const hidden=changeLeague(open,'release',{released:false},{now:'later'});
+ assert.deepEqual(publicAnnualLeague(hidden),{released:false});
 });
