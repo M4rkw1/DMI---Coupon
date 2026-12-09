@@ -1,3 +1,4 @@
+import { ANNUAL_FEE_LABEL } from '../lib/annualConfig.mjs';
 import { useEffect, useState } from 'react';
 import AnnualAccountEnrolment from './AnnualAccountEnrolment';
 function ProfileRow({ profile, admin }) {
@@ -31,14 +32,14 @@ export default function PlayerProfilesAdmin({admin}) {
   useEffect(()=>{if(open)loadLeague();},[admin,open]);
   async function saveEnrolment(payload){
     setLeagueBusy(true);setLeagueError('');setLeagueMessage('');
-    try {const r=await fetch('/api/annual-league',{method:'POST',headers:{'Content-Type':'application/json','x-admin-pass':admin},body:JSON.stringify({action:'enrolAccount',payload,revision:league.revision})});const d=await r.json();if(!r.ok)throw Error(d.error);setLeague(d);setLeagueMessage(payload.paid?'Annual payment confirmed. Player enrolled in the 2027 league.':'Annual payment marked unpaid.');}
+    try {const r=await fetch('/api/annual-league',{method:'POST',headers:{'Content-Type':'application/json','x-admin-pass':admin},body:JSON.stringify({action:'enrolAccount',payload,revision:league.revision})});const d=await r.json();if(!r.ok)throw Error(d.error);setLeague(d);setLeagueMessage(payload.paid?`Annual payment confirmed. Player enrolled in the 2027 league.`:'Annual payment marked unpaid.');}
     catch(e){setLeagueError(e.message);}finally{setLeagueBusy(false);}
   }
   return <section><h3>Player accounts</h3><p>Change the saved identity used for future signed-in entries. Existing entries are unchanged.</p>
     <button onClick={()=>setOpen(!open)}>{open?'Hide player accounts':'Load player accounts'}</button>
     {open && (loading ? <p>Loading…</p> : error ? <p role="alert">{error}</p> : <>
       {!profiles.length && <p>No player profiles on this page.</p>}
-      <p>Enrol saved players in the 2027 annual league after receiving their separate $100 annual payment. Their signed-in weekly entries and annual points are added automatically once results are final. Guest entries still need manual verification.</p>
+      <p>Enrol saved players in the 2027 annual league after receiving their separate {ANNUAL_FEE_LABEL} annual payment. Their signed-in weekly entries and annual points are added automatically once results are final. Guest entries still need manual verification.</p>
       <button disabled={leagueBusy} onClick={loadLeague}>Reload annual payments</button>
       {leagueError && <p role="alert">{leagueError}</p>}
       {leagueMessage && <p role="status">{leagueMessage}</p>}

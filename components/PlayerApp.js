@@ -1,3 +1,4 @@
+import { ANNUAL_FEE_LABEL } from '../lib/annualConfig.mjs';
 import { accountsEnabled } from '../lib/playerAuth';
 import { useEffect, useState } from 'react';
 import { prefersDuoNavigation, navigationPreference } from '../lib/playerNavigation.mjs';
@@ -98,7 +99,7 @@ export function MatchList({ fixtures, formatKickoff, settings }) {
   </div>) : <p className="playerEmpty">Fixtures will appear here when the next coupon is published.</p>}</div>;
 }
 
-export function PlayerHome({ week, fixtures, settings, ranked, liveWeek, entriesOpen, deadline, countdown, archives, onNavigate, formatKickoff, formatDate, position }) {
+export function PlayerHome({ week, fixtures, settings, ranked, liveWeek, entriesOpen, deadline, countdown, archives, onNavigate, formatKickoff, formatDate, position, leagueReleased = false }) {
   return <div className="playerHome">
     <section className="playerHero">
       <img className="playerHeroImage" src="/dmi-background.jpeg" alt="Deepsea Mira offshore rig at sea" fetchPriority="high" />
@@ -122,15 +123,15 @@ export function PlayerHome({ week, fixtures, settings, ranked, liveWeek, entries
           <li>Cup matches: 90 minutes + stoppage time only.</li>
           <li><strong>NO PAYMENT = NO WINNINGS. If an unpaid entry finishes first or joint first, the ENTIRE prize pot rolls over to the following week. No prize money will be paid out.</strong></li>
         </ol>
-        <h2>🏆 CHAMPIONS LEAGUE 2027</h2>
+        {leagueReleased && <><h2>🏆 CHAMPIONS LEAGUE 2027</h2>
         <ol>
-          <li>Optional annual competition. Membership fee: $120.</li>
+          <li>Optional annual competition. Membership fee: {ANNUAL_FEE_LABEL}.</li>
           <li>League points: Entry +1, 1st +5, 2nd +3, 3rd +2.</li>
           <li>Annual prize split: 1st 83.33% / 2nd 16.67%.</li>
           <li>Register online. Weekly entry fees still apply.</li>
           <li>Non-members remain eligible for weekly jackpots.</li>
           <li>Only paid weekly entries qualify for league points.</li>
-        </ol>
+        </ol></>}
         <p><strong>18+ | Invite only | No credit | No organiser commission.</strong></p>
         <p>Full rules &amp; registration: <a href="https://dmi-coupon.vercel.app/">https://dmi-coupon.vercel.app/</a></p>
         <img src="/whatsapp-qr.png" alt="Scan to join the coupon WhatsApp group" width="120" height="120" />

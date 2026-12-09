@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyLeague,changeLeague,standings,calculateScores} from '../lib/annualLeague.mjs';
-const source={week:{calendar_year:2027,calendar_week:1,title:'Week 1'},fixtures:[{id:'f',home_score:1,away_score:0,status:'FT'}],entries:[{id:'e1',predictions:{f:{home:1,away:0}}},{id:'e2',predictions:{f:{home:2,away:0}}},{id:'e3',predictions:{f:{home:1,away:0}}}]};
+const source={week:{calendar_year:2027,calendar_week:1,title:'Week 1'},fixtures:[{id:'f',home_score:1,away_score:0,status:'FT'}],entries:[{id:'e1',paid:true,predictions:{f:{home:1,away:0}}},{id:'e2',paid:true,predictions:{f:{home:2,away:0}}},{id:'e3',paid:true,predictions:{f:{home:1,away:0}}}]};
 const seed=()=>({...emptyLeague(),members:[{id:'m1',name:'A',paid:true},{id:'m2',name:'B',paid:true},{id:'m3',name:'C',paid:false}]});
 const links=[{memberId:'m1',entryId:'e1'},{memberId:'m2',entryId:'e2'},{memberId:'m3',entryId:'e3'}];
 const payload={week:1,sourceId:'coupon',links}, context={source,now:'2027-01-01T00:00:00Z'};

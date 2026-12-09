@@ -5,9 +5,9 @@ import {emptyLeague,changeLeague,standings} from '../lib/annualLeague.mjs';
 
 const seed=()=>({...emptyLeague(),members:[{id:'m1',userId:'u1',name:'One',paid:true},{id:'m2',userId:'u2',name:'Two',paid:true},{id:'m3',userId:'u3',name:'Three',paid:false}]});
 const source=()=>({week:{id:'w',title:'Week 1',calendar_year:2027,calendar_week:1},fixtures:[{id:'f',week_id:'w',status:'FT',home_score:1,away_score:0}],entries:[
- {id:'e1',week_id:'w',created_at:'2027-01-01',predictions:{f:{home:1,away:0}}},
- {id:'e2',week_id:'w',created_at:'2027-01-01',predictions:{f:{home:2,away:0}}},
- {id:'e3',week_id:'w',created_at:'2027-01-01',predictions:{f:{home:1,away:0}}},
+ {id:'e1',paid:true,week_id:'w',created_at:'2027-01-01',predictions:{f:{home:1,away:0}}},
+ {id:'e2',paid:true,week_id:'w',created_at:'2027-01-01',predictions:{f:{home:2,away:0}}},
+ {id:'e3',paid:true,week_id:'w',created_at:'2027-01-01',predictions:{f:{home:1,away:0}}},
 ]});
 const accounts=[{entry_id:'e1',user_id:'u1'},{entry_id:'e2',user_id:'u2'},{entry_id:'e3',user_id:'u3'}];
 const run=(data=seed(),coupon=source(),links=accounts)=>automaticAnnualData(data,[{week:1,sourceId:'w',source:coupon}],links,'now');
@@ -66,4 +66,14 @@ test('reconciliation retries revision conflicts and does not overwrite a concurr
  const s=source();let row={data:seed(),revision:1},writes=0;
  const db={from(table){let body;const q={select(){return q;},eq(){return q;},order(){return q;},async single(){return {data:structuredClone(row)};},async range(){return {data:({coupon_weeks:[s.week],fixtures:s.fixtures,entries:s.entries,coupon_archives:[],player_entry_links:accounts})[table]};},update(value){body=value;return q;},async maybeSingle(){writes++;row={data:{...seed(),weeks:{1:{automatic:false,finalised:false,links:[],scores:[]}}},revision:2};return {data:null};}};return q;}};
  const result=await reconcileAnnualLeague(db);assert.equal(writes,1);assert.equal(result.revision,2);assert.equal(result.data.weeks[1].automatic,false);
+});
+test('unpaid weekly entries stay linked but receive zero points; payment corrections update automatically',()=>{
+ const coupon=source();coupon.entries[0].paid=false;
+ const first=run(seed(),coupon);
+ assert.equal(first.data.weeks[1].links.length,2);
+ assert.equal(standings(first.data).find(m=>m.id==='m1').points,0);
+ coupon.entries[0].paid=true;
+ const paid=run(first.data,coupon);
+ assert.equal(standings(paid.data).find(m=>m.id==='m1').points,6);
+ assert.equal(standings(paid.data).find(m=>m.id==='m2').points,4);
 });

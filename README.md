@@ -88,7 +88,7 @@ change. It creates an empty 2027 season with public release OFF, enables row-lev
 security and restricts direct table access to the server service role. There are
 no sample members in production. Existing coupon tables are not modified.
 
-Admin → Annual League supports registration, recording the $100 annual payment,
+Admin → Annual League supports registration, recording the $120 annual payment,
 linking one submitted coupon entry per member per calendar week, finalising
 points, reopening corrections and viewing an activity log. Set each coupon's
 calendar year to 2027 and calendar week to 1–52 in Coupon Setup. Both retained
@@ -108,7 +108,7 @@ The league is independent of the normal weekly coupon fees and payment flags.
 
 Agree membership cutoff, annual prize tie-breaks and cancelled-week rules before
 release. Registration currently remains open throughout the season, without
-retroactive points. The annual pot assumes all marked payments are $100 USD;
+retroactive points. The annual pot assumes all marked payments are $120 USD;
 no payments are processed. The current shared admin login identifies changes
 as admin activity, not individual administrators.
 
@@ -129,7 +129,7 @@ Annual League release now controls self-registration and the Champions League na
 as well as public standings. An explicit selfServiceReleased flag defaults off, including for
 existing seasons, so older release settings cannot publish the new feature. It remains off until the admin's two-step release action. Direct
 registration requests are rejected while hidden. On release, players sign in, save My account
-and join for $100. The server reads their verified account/profile, creates one unpaid membership,
+and join for $120. The server reads their verified account/profile, creates one unpaid membership,
 and ignores client-supplied identity or payment flags. Repeated join requests are idempotent;
 concurrent joins use the existing season revision check. Existing unlinked same-name memberships
 need an explicit admin account link to preserve the old membership and points.
@@ -148,3 +148,5 @@ qualifying entry in a finalised week and a dash for weeks awaiting results. The 
 available privately in Admin → Annual League → Champions League · Weekly table. The public
 projection strips account IDs, departments, private payment records and audit history. The
 existing +1 entry and +5/+3/+2 podium scoring remains unchanged by this feature.
+
+Membership is $120, using the shared annualConfig.mjs fee. Weekly points require both paid annual membership and a paid weekly entry. The latter uses the existing coupon payment record; unpaid entries remain linked but receive no league points. Correcting a weekly payment triggers the existing automatic reconciliation.

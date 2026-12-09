@@ -867,7 +867,7 @@ async function adminAction(action, payload) {
         {msg && <div className="msg" role="status">{msg}</div>}
         {loadError && <div className="playerLoadError" role="alert"><strong>Unable to refresh the coupon.</strong><p>{week.id ? 'Showing the last loaded scores. Please reconnect before submitting.' : 'Please check your connection and try again.'}</p><button onClick={load}>Try again</button></div>}
         {tab === 'leaderboard' && <WinnerBanner ranked={ranked} fixtures={fixtures} pot={pot} settings={settings} />}
-        {tab === 'home' && <PlayerHome week={entryWeek} fixtures={entryFixtures} settings={entrySettings} ranked={ranked} liveWeek={week} entriesOpen={entriesOpen} deadline={entryDeadline} countdown={countdownText} archives={archives.filter(a => a.saved_as_historic)} onNavigate={navigate} formatKickoff={formatKickoff} formatDate={formatViewerDateTime} position={leaderboardPosition} />}
+        {tab === 'home' && <PlayerHome leagueReleased={leagueReleased} week={entryWeek} fixtures={entryFixtures} settings={entrySettings} ranked={ranked} liveWeek={week} entriesOpen={entriesOpen} deadline={entryDeadline} countdown={countdownText} archives={archives.filter(a => a.saved_as_historic)} onNavigate={navigate} formatKickoff={formatKickoff} formatDate={formatViewerDateTime} position={leaderboardPosition} />}
 
         {tab === 'old school' && (
           <OldSchool

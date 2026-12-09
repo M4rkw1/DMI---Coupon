@@ -12,7 +12,7 @@ test('enrolment uses saved identity, confirms payment and stays private until re
   assert.equal(standings(data)[0].points,0);
   const again=changeLeague(data,'enrolAccount',{paid:true},context);
   assert.equal(again.members.length,1);
-  assert.match(again.audit[0].detail,/\$100 paid/);
+  assert.match(again.audit[0].detail,/\$120 paid/);
 });
 test('cannot enrol without a saved profile and confirmed payment',()=>{
   assert.throws(()=>changeLeague(emptyLeague(),'enrolAccount',{paid:true},{}),/account not found/);
@@ -69,6 +69,6 @@ test('public API never returns account IDs or department in annual standings',as
   assert.deepEqual((await request(db,{admin:false,method:'GET'})).body,{released:false});
   db.row.data.released=true;db.row.data.selfServiceReleased=true;
   const res=await request(db,{admin:false,method:'GET'});
-  assert.equal(res.body.pot,100);assert.equal(res.body.standings[0].name,profile.name);
+  assert.equal(res.body.pot,120);assert.equal(res.body.standings[0].name,profile.name);
   assert.equal(res.body.standings[0].userId,undefined);assert.equal(res.body.standings[0].department,undefined);
 });
