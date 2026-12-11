@@ -1,3 +1,4 @@
+import { loadCouponState } from '../lib/loadCouponState.mjs';
 import ChampionsLeague, { AnnualSignup } from '../components/ChampionsLeague';
 import PlayerAccount, { usePlayerAccount } from '../components/PlayerAccount';
 import PlayerProfilesAdmin from '../components/PlayerProfilesAdmin';
@@ -555,6 +556,7 @@ export default function Home() {
   const [form, setForm] = useState({ name: '', department: '', predictions: {} });
   const [submitting, setSubmitting] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const loadRequest = useRef(null);
   const draftWeek = useRef(null);
   const submittingRef = useRef(false);
   const entryWeekId = state?.entryWeek?.id;
@@ -600,13 +602,9 @@ export default function Home() {
   const unpaidImgRef = useRef(null);
   const entriesImgRef = useRef(null);
 
-  const load = () =>
-    fetch('/api/state')
-      .then(async r => {
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || `State load failed (${r.status})`);
-        return data;
-      })
+  const load = () => {
+    if (loadRequest.current) return loadRequest.current;
+    loadRequest.current = loadCouponState()
       .then(data => {
         setLoadError(false);
         setState({
@@ -640,17 +638,23 @@ export default function Home() {
           settingsByWeek: {},
           archives: [],
         });
-      });
+      })
+      .finally(() => { loadRequest.current = null; });
+    return loadRequest.current;
+  };
 
   useEffect(() => {
     load();
 
     const clockTimer = setInterval(() => setNow(new Date()), 1000);
     const dataTimer = setInterval(() => load(), 60000);
+    const reconnect = () => load();
+    window.addEventListener('online', reconnect);
 
     return () => {
       clearInterval(clockTimer);
       clearInterval(dataTimer);
+      window.removeEventListener('online', reconnect);
     };
   }, []);
 
@@ -865,7 +869,7 @@ async function adminAction(action, payload) {
         {tab === 'account' && <><PlayerAccount account={account} />{leagueReleased && <AnnualSignup account={account} onNavigate={navigate} />}</>}
         {tab === 'champions league' && <ChampionsLeague account={account} onNavigate={navigate} />}
         {msg && <div className="msg" role="status">{msg}</div>}
-        {loadError && <div className="playerLoadError" role="alert"><strong>Unable to refresh the coupon.</strong><p>{week.id ? 'Showing the last loaded scores. Please reconnect before submitting.' : 'Please check your connection and try again.'}</p><button onClick={load}>Try again</button></div>}
+        {loadError && <div className="playerLoadError" role="alert"><strong>Unable to refresh the coupon.</strong><p>{week.id ? 'Showing the last loaded scores. Please reconnect before submitting.' : 'The website could not retrieve coupon data. Try again, or try another network if other websites still work.'}</p><button onClick={load}>Try again</button></div>}
         {tab === 'leaderboard' && <WinnerBanner ranked={ranked} fixtures={fixtures} pot={pot} settings={settings} />}
         {tab === 'home' && <PlayerHome leagueReleased={leagueReleased} week={entryWeek} fixtures={entryFixtures} settings={entrySettings} ranked={ranked} liveWeek={week} entriesOpen={entriesOpen} deadline={entryDeadline} countdown={countdownText} archives={archives.filter(a => a.saved_as_historic)} onNavigate={navigate} formatKickoff={formatKickoff} formatDate={formatViewerDateTime} position={leaderboardPosition} />}
 

@@ -1,5 +1,5 @@
 /* Cache only the offline help page. Never cache scores, entries, API calls or admin pages. */
-const CACHE = 'rig-offline-v1';
+const CACHE = 'rig-offline-v2';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.add('/offline.html')).then(() => self.skipWaiting()));
 });
