@@ -581,7 +581,7 @@ export default function Home() {
     return () => window.removeEventListener('hashchange', syncTab);
   }, []);
   useEffect(() => {
-    if (!entryWeekId || account.loading) return;
+    if (!entryWeekId || account.loading || draftWeek.current === draftKey) return;
     let draft = { name: '', department: '', predictions: {} };
     try {
       const stored = JSON.parse(localStorage.getItem(draftKey));
@@ -897,7 +897,7 @@ async function adminAction(action, payload) {
                 <div className="playerSectionHeading"><h1>My coupon</h1><span>{entryFixtures.filter(f => ['home', 'away'].every(side => form.predictions[f.id]?.[side] !== undefined && form.predictions[f.id]?.[side] !== '')).length} / {entryFixtures.length} picked</span></div>
                 {entryDeadline && <p className="playerClosing">Closes {formatViewerDateTime(entryDeadline)} <strong>{countdownText}</strong></p>}
 
-                {accountsEnabled && <p>{account.loading ? 'Loading account…' : account.session ? (account.profile ? 'Your saved name and department are locked. Contact the admin to change them.' : 'Open My account to finish setting up your player details.') : 'Enter as a guest, or sign in to remember your details.'} <button type="button" onClick={() => navigate('account')}>{account.session ? 'My account' : 'Sign in (optional)'}</button></p>}
+                {accountsEnabled && <p>{account.loading ? 'Loading account…' : account.session ? (account.profile ? 'Your saved name and department are locked. Contact the admin to change them.' : account.error ? 'Your player details could not load. Open My account to retry.' : 'Open My account to save or claim your player details.') : 'Enter as a guest, or sign in to remember your details.'} <button type="button" onClick={() => navigate('account')}>{account.session ? 'My account' : 'Sign in (optional)'}</button></p>}
                 <form onSubmit={submitEntry}>
                   <div className="grid2">
                     <input

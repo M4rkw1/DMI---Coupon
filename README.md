@@ -150,3 +150,13 @@ projection strips account IDs, departments, private payment records and audit hi
 existing +1 entry and +5/+3/+2 podium scoring remains unchanged by this feature.
 
 Membership is $120, using the shared annualConfig.mjs fee. Weekly points require both paid annual membership and a paid weekly entry. The latter uses the existing coupon payment record; unpaid entries remain linked but receive no league points. Correcting a weekly payment triggers the existing automatic reconciliation.
+
+## December 2026 player account repair
+
+Before deploying, apply the one-time `migrations/20261212_player_register.sql`
+migration in staging and validate the claim/identity flows. See
+[account repair findings, rollout and test limits](docs/player-accounts.md#player-account-repair-and-historical-register--12-december-2026).
+This adds password access/recovery alongside email codes, stable profile hydration,
+a private historical player register with verified-email claims, Champions League
+registration without a prior auth account, and a Home signup button. Production
+migration, email delivery and deployment have not been performed by this change.

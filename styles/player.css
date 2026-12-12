@@ -25,7 +25,9 @@
 .playerHero { position:relative; min-height:370px; overflow:hidden; border-radius:20px; background:#153144; isolation:isolate; border:1px solid #324756; }
 .playerHeroImage { position:absolute; width:100%; height:100%; object-fit:cover; object-position:70% 52%; z-index:-2; }
 .playerHero::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#061622f5 4%,#061622c7 38%,#06162216 100%),linear-gradient(0deg,#06162299,transparent 60%); z-index:-1; }
-.playerHeroContent { padding:42px; max-width:680px; }
+.playerHeroContent { padding:42px; }
+.playerHeroActions { display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+@media (max-width:600px) { .playerHeroActions { flex-direction:column; gap:8px; align-items:stretch; } }
 .playerApp .playerHero h1 { font-size:48px; margin:12px 0; max-width:650px; overflow-wrap:anywhere; }
 .playerHeroContent>p { color:#d4e0e9; margin:0 0 18px; }
 .playerHeroMeta { display:flex; gap:18px; font-size:14px; margin:22px 0 12px; }

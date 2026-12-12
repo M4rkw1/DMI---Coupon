@@ -107,3 +107,98 @@ Validation: 56 Node tests pass (including tied podium totals, same-client code v
 Close Live Coupon now requires the expected live coupon ID and finished/void fixtures, saves the completed snapshot in Historic Winners, then deletes the live coupon row and its cascading fixtures/entries/settings. It does not update or activate other coupons. Archive failure prevents deletion. An archived deleted coupon can be explicitly restored as a draft, including its settings.
 
 When there is no live coupon, public state has no live/entry coupon and direct entry submissions are rejected. The latest draft is never used as a fallback. New coupons are drafts by default; activate the intended coupon explicitly to resume. The implementation does not close any real coupon during deployment.
+
+## Player account repair and historical register — 12 December 2026
+
+Source-level findings (production configuration was not inspected in this change):
+
+- Authentication used email codes only. There was no password signup, login or
+  recovery interface. An authenticated session did not imply a saved profile;
+  the separate required profile setup explains the empty locked coupon fields.
+- Every Supabase auth event cleared the profile and toggled loading. Token refresh
+  or focus events could briefly remove identity and reload a coupon draft.
+- `player_profiles.user_id` was the primary key with cascading auth deletion.
+  Admins could not create a player without an auth user. Historical guest entries
+  had no trustworthy identity links and must never be matched by name alone.
+
+Changes:
+
+- Password signup/login/recovery now coexist with email-code registration/sign-in.
+  Verify email, then save player details or claim an existing player. Password
+  recovery listens for `PASSWORD_RECOVERY` and calls Supabase `updateUser`.
+  Passwords are never stored by the application. Supabase retains its configured
+  email verification, password policy, rate limits and browser session storage.
+- Profile loading now survives token refresh, ignores responses for a signed-out
+  or switched account, offers retry after errors, and times out after 12 seconds.
+  Coupon drafts reload only when the coupon/account key changes. Name and department
+  remain sourced from the saved profile; signed-in submissions still verify the
+  token on the server and ignore client-supplied identity.
+- Profiles have permanent UUIDs and optional unique auth-user links. Auth deletion
+  detaches credentials while preserving identity and historical links. Existing
+  profile IDs are generated, and existing entry/membership links are backfilled.
+- Admin → Player Accounts → Historical player register lists retained and archived
+  entries. Select one entry, choose an existing identity or create a separate one,
+  and explicitly confirm manual duplicate review. Nothing merges by name. Entry
+  IDs prevent importing live/archive copies twice. Existing coupon JSON, predictions,
+  payments and scores are not rewritten.
+- Admins can register an unclaimed player in Champions League, unpaid or with an
+  explicitly confirmed payment. Select an existing membership to preserve its ID
+  and points. Same-name new memberships require explicit distinct-person review.
+  Existing scoring and frozen eligibility rules continue to apply.
+- A claim invitation is bound to the player's real email, uses 32 random bytes,
+  stores only a SHA-256 hash, expires after 48 hours and is consumed transactionally.
+  The player must independently authenticate and verify that email. Replacing an
+  invitation invalidates the earlier code. Admins deliver the displayed code
+  privately; the app does not send invitations or invent emails/passwords.
+  Already-claimed profiles or accounts with a different profile fail closed.
+  For a player who already has an account profile, link historical entries directly
+  to that profile in the register instead of creating another identity.
+- Home includes “Sign Up for Champions League”, aligned at the far right of the
+  predictions row and stacked on small screens. Registration still respects the
+  existing release gate; the button does not publish the competition.
+
+### Migration and release requirements
+
+Do not deploy this code before the migration. Back up the database and first apply
+`migrations/20261212_player_register.sql` to a staging copy. It is a one-time,
+transactional migration (not intended to be rerun). Prerequisites are the existing
+base profile, phone, annual league and entry-link migrations. The migration changes
+profile keys/FKs, adds private claims, backfills identity links and replaces the
+entry RPC while retaining its existing signature. Tables have RLS enabled and no
+anon/authenticated direct access; the three RPCs are service-role-only and use
+security invoker. Admin routes use existing signed admin cookies/password checks;
+player routes verify Supabase users and confirmed email. No service key goes to
+browser code. Confirm these grants on the deployed database: repository SQL does
+not prove the current production RLS configuration. The original coupon schema
+also does not declare RLS for its older tables; audit those existing grants in
+staging before release rather than assuming production matches this file.
+
+Keep `NEXT_PUBLIC_PLAYER_ACCOUNTS_ENABLED=true`, the public Supabase URL/anon key,
+server-only service key and `ADMIN_PASS` configured. Supabase Email authentication,
+new signups, verified-email delivery and the exact trusted `/account` redirect
+must work. Configure the password-recovery email template to retain Supabase's
+recovery confirmation link. Existing OTP templates must retain their numeric code.
+See https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail.
+
+Run `node --test tests/*.test.mjs tests/*.test.cjs`, `npm run build`, and execute
+`tests/player-register.sql` in staging. That SQL test rolls back its fixtures and
+checks duplicate imports, wrong-email/expired/replayed claims, immutable history,
+profile hydration in submissions, credential deletion and access grants. Do not
+use live prize coupons for tests. Also test two real staging inboxes: signup,
+verification, password login, code login, logout/re-login, refresh/reopen, recovery,
+profile save/claim and coupon autofill. Check the installed iPhone app separately.
+
+Validation here: 89 automated Node tests passed, including simulated auth session
+restoration/refresh/logout/re-login, stale responses, password SDK calls, profile
+hydration, admin authorization, invitation hashing, explicit duplicate resolution,
+legacy membership preservation and all existing scoring tests. Production build
+passed. Desktop and 390px mobile Home button alignment and navigation were checked
+in the isolated sample-data browser preview. Its league API is deliberately blocked,
+so that visual check verifies navigation, not a real league registration.
+
+Not performed: executing the migration/staging SQL tests, live email delivery,
+real Supabase end-to-end account flows, or physical iPhone persistence. There is no
+local PostgreSQL/staging connection configured; downloading temporary database
+verification tooling timed out. No production records, auth settings or deployment
+were changed. Retain the migrated schema if rolling the app back: new unclaimed
+profiles must be exported/reconciled before any destructive schema downgrade.

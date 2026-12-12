@@ -6,7 +6,7 @@ export default function AnnualAccountEnrolment({profile,league,busy,onSave}) {
   const member=league.data.members.find(m=>m.userId===profile.user_id);
   const [paid,setPaid]=useState(!!member?.paid);
   const [memberId,setMemberId]=useState('');
-  const existing=league.data.members.filter(m=>!m.userId);
+  const existing=league.data.members.filter(m=>!m.userId&&!m.playerId);
   return <div className="accountAnnualEnrolment">
     <h4>{SEASON} annual league</h4>
     <p><strong>{member?.paid?`Enrolled · ${ANNUAL_FEE_LABEL} payment confirmed`:member?'Payment not confirmed · Not eligible':'Not enrolled'}</strong></p>

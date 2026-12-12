@@ -56,3 +56,11 @@ test('older released settings cannot publish signup or weekly points until the n
  const hidden=changeLeague(open,'release',{released:false},{now:'later'});
  assert.deepEqual(publicAnnualLeague(hidden),{released:false});
 });
+
+test('claimed player finds pre-signup membership by stable ID even if auth-link update raced enrolment',async()=>{
+ const db=database();profile.id='stable-player';
+ try {
+  db.row.data.members=[{id:'existing',playerId:profile.id,name:'Player',paid:true}];
+  const result=await call(db);assert.equal(result.code,200);assert.equal(result.body.membership.paid,true);assert.equal(db.writes,0);assert.equal(db.row.data.members.length,1);
+ }finally{delete profile.id;}
+});

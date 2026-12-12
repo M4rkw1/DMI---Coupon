@@ -77,3 +77,13 @@ test('unpaid weekly entries stay linked but receive zero points; payment correct
  assert.equal(standings(paid.data).find(m=>m.id==='m1').points,6);
  assert.equal(standings(paid.data).find(m=>m.id==='m2').points,4);
 });
+
+test('stable player identity supports unclaimed members without retroactively changing finalised eligibility',()=>{
+ const data=seed();data.members[0]={id:'m1',playerId:'p1',name:'One',paid:true};
+ const links=[{entry_id:'e1',player_id:'p1',user_id:null},...accounts.slice(1)];
+ const first=run(data,source(),links).data;
+ assert.equal(standings(first).find(m=>m.id==='m1').points,6);
+ first.members.push({id:'new',playerId:'p-new',name:'New',paid:true});
+ const next=run(first,source(),[...links,{entry_id:'e3',player_id:'p-new'}]).data;
+ assert.deepEqual(next.weeks[1].scores,first.weeks[1].scores);
+});

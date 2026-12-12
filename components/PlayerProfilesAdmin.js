@@ -1,5 +1,6 @@
 import { ANNUAL_FEE_LABEL } from '../lib/annualConfig.mjs';
 import { useEffect, useState } from 'react';
+import HistoricalPlayersAdmin from './HistoricalPlayersAdmin';
 import AnnualAccountEnrolment from './AnnualAccountEnrolment';
 function ProfileRow({ profile, admin }) {
   const [name,setName]=useState(profile.name);
@@ -35,7 +36,7 @@ export default function PlayerProfilesAdmin({admin}) {
     try {const r=await fetch('/api/annual-league',{method:'POST',headers:{'Content-Type':'application/json','x-admin-pass':admin},body:JSON.stringify({action:'enrolAccount',payload,revision:league.revision})});const d=await r.json();if(!r.ok)throw Error(d.error);setLeague(d);setLeagueMessage(payload.paid?`Annual payment confirmed. Player enrolled in the 2027 league.`:'Annual payment marked unpaid.');}
     catch(e){setLeagueError(e.message);}finally{setLeagueBusy(false);}
   }
-  return <section><h3>Player accounts</h3><p>Change the saved identity used for future signed-in entries. Existing entries are unchanged.</p>
+  return <section><HistoricalPlayersAdmin admin={admin} /><h3>Player accounts</h3><p>Change the saved identity used for future signed-in entries. Existing entries are unchanged.</p>
     <button onClick={()=>setOpen(!open)}>{open?'Hide player accounts':'Load player accounts'}</button>
     {open && (loading ? <p>Loading…</p> : error ? <p role="alert">{error}</p> : <>
       {!profiles.length && <p>No player profiles on this page.</p>}
