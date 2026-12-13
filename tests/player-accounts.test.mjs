@@ -58,3 +58,18 @@ test('phone is normalised for the private profile but excluded from entry identi
  assert.deepEqual(await entryIdentity(db,'Bearer valid',{}),{name:'Player',department:'Deck'});
  assert.deepEqual(await entryIdentity(db,undefined,{name:'Guest',phone:'+447700900123'}),{name:'Guest',department:''});
 });
+
+test('player profile GET takes priority over an admin cookie in the same browser',async()=>{
+ const db=database({name:'Saved Player',department:'Technical',phone:'+447700900123'});
+ const result=await request(db,'GET',{},true);
+ assert.equal(result.code,200);
+ assert.equal(result.body.profile.name,'Saved Player');
+ assert.equal(result.body.profile.department,'Technical');
+ assert.equal(result.body.profiles,undefined);
+});
+test('profile setup works with an admin cookie but never falls back to admin for an invalid bearer',async()=>{
+ const db=database();
+ const saved=await request(db,'POST',{name:'Player',department:'Deck',phone:'+447700900123'},true);
+ assert.equal(saved.code,200);assert.equal(saved.body.profile.name,'Player');
+ const rejected=await request(db,'GET',{},true,'Bearer expired');assert.equal(rejected.code,401);
+});

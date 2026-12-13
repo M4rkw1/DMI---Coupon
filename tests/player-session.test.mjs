@@ -29,3 +29,8 @@ test('profile failure is distinct from missing profile, supports retry, and reco
  h.event('PASSWORD_RECOVERY',session());await tick();assert.equal(h.state.error,'Storage unavailable');assert.equal(h.state.recovery,true);
  h.event('TOKEN_REFRESHED',session());assert.equal(h.state.recovery,true);failed=false;await h.observer.reload();assert.equal(h.state.profile.name,'Recovered');assert.equal(h.state.error,'');h.observer.finishRecovery();assert.equal(h.state.recovery,false);h.observer.dispose();
 });
+
+test('an incorrect admin-list response is an error rather than a missing player profile',async()=>{
+ const h=harness(async()=>({ok:true,json:async()=>({profiles:[{name:'Someone else'}]})}));
+ h.event('SIGNED_IN',session());await tick();assert.match(h.state.error,/player profile/);assert.equal(h.state.profile,null);h.observer.dispose();
+});

@@ -1,3 +1,4 @@
+import { playerDestination } from '../lib/playerNavigation.mjs';
 import { loadCouponState } from '../lib/loadCouponState.mjs';
 import ChampionsLeague, { AnnualSignup } from '../components/ChampionsLeague';
 import PlayerAccount, { usePlayerAccount } from '../components/PlayerAccount';
@@ -563,8 +564,10 @@ export default function Home() {
   const draftKey = `rig-coupon-draft:${entryWeekId}${account.session ? ':' + account.session.user.id : ''}`;
   useEffect(() => { if (msg) window.scrollTo({ top: 0 }); }, [msg]);
 
+  const [leagueJump, setLeagueJump] = useState(0);
   function navigate(next) {
-    setTab(next);
+    setTab(playerDestination(next));
+    if (next === 'champions league') setLeagueJump(n => n + 1);
     setMsg('');
     window.location.hash = encodeURIComponent(next);
     window.scrollTo({ top: 0 });
@@ -574,12 +577,18 @@ export default function Home() {
       const allowed = ['home', 'enter coupon', 'leaderboard', 'historic winners', 'old school', 'admin', 'account', 'champions league'];
       let value = '';
       try { value = decodeURIComponent(window.location.hash.slice(1)); } catch {}
-      setTab(allowed.includes(value) ? value : 'home');
+      setTab(allowed.includes(value) ? playerDestination(value) : 'home');
+      if (value === 'champions league') setLeagueJump(n => n + 1);
     };
     syncTab();
     window.addEventListener('hashchange', syncTab);
     return () => window.removeEventListener('hashchange', syncTab);
   }, []);
+  useEffect(() => {
+    if (tab === 'leaderboard' && leagueReleased && window.location.hash === '#champions%20league') {
+      document.getElementById('champions-league')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [tab, leagueReleased, leagueJump, entryWeekId]);
   useEffect(() => {
     if (!entryWeekId || account.loading || draftWeek.current === draftKey) return;
     let draft = { name: '', department: '', predictions: {} };
@@ -867,7 +876,6 @@ async function adminAction(action, payload) {
       <PlayerHeader tab={tab} onNavigate={navigate} navigation={navigation} leagueReleased={leagueReleased} />
       <main className="wrap playerMain">
         {tab === 'account' && <><PlayerAccount account={account} />{leagueReleased && <AnnualSignup account={account} onNavigate={navigate} />}</>}
-        {tab === 'champions league' && <ChampionsLeague account={account} onNavigate={navigate} />}
         {msg && <div className="msg" role="status">{msg}</div>}
         {loadError && <div className="playerLoadError" role="alert"><strong>Unable to refresh the coupon.</strong><p>{week.id ? 'Showing the last loaded scores. Please reconnect before submitting.' : 'The website could not retrieve coupon data. Try again, or try another network if other websites still work.'}</p><button onClick={load}>Try again</button></div>}
         {tab === 'leaderboard' && <WinnerBanner ranked={ranked} fixtures={fixtures} pot={pot} settings={settings} />}
@@ -948,7 +956,7 @@ async function adminAction(action, payload) {
             pot={pot}
             unpaidEntries={outstandingPayments(state, parseKickoff)}
             upcomingEntryWeeks={upcomingEntryWeeks}
-          /><section className="playerPanel"><div className="playerSectionHeading"><h2>Match scores</h2></div><MatchList fixtures={fixtures} settings={settings} formatKickoff={formatKickoff} /></section></>
+          /><section className="playerPanel"><div className="playerSectionHeading"><h2>Match scores</h2></div><MatchList fixtures={fixtures} settings={settings} formatKickoff={formatKickoff} /></section>{leagueReleased && <div id="champions-league" style={{scrollMarginTop:100}}><ChampionsLeague account={account} onNavigate={navigate} /></div>}</>
         )}
 
         {tab === 'historic winners' && (

@@ -46,7 +46,7 @@ export function RigMark() {
 
 const navItems = [['home', 'Home', 'home'], ['enter coupon', 'Coupon', 'coupon'], ['leaderboard', 'Table', 'table'], ['historic winners', 'History', 'history']];
 export function PlayerHeader({ tab, onNavigate, navigation, leagueReleased = false }) {
-  const items = leagueReleased ? [...navItems, ['champions league', 'Champions League', 'table']] : navItems;
+  const items = navItems;
   const [menuOpen, setMenuOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState(null);
   const [installHelp, setInstallHelp] = useState(false);
@@ -84,7 +84,7 @@ export function PlayerHeader({ tab, onNavigate, navigation, leagueReleased = fal
 }
 
 export function PlayerNavigation({ tab, onNavigate, leagueReleased = false }) {
-  const items = leagueReleased ? [...navItems, ['champions league', 'Champions League', 'table']] : navItems;
+  const items = navItems;
   return <nav className="playerBottomNav" aria-label="Main navigation">{items.map(([id, label, icon]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => onNavigate(id)}><AppIcon name={icon} /><span>{id === 'champions league' ? 'Champions' : label}</span></button>)}</nav>;
 }
 

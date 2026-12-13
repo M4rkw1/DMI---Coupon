@@ -215,3 +215,17 @@ in the restricted `rig_account_backup_20261212` schema (anon access denied).
 Vercel built release commit `13d24cd` successfully in Preview; the deployed preview
 account screen exposes password sign-in, registration, recovery and email-code access.
 The earlier staging SQL fixture suite and real inbox/device tests remain unperformed.
+
+### Coupon autofill and Table navigation follow-up
+
+A player-profile request carrying a bearer token now takes precedence over an
+admin session cookie. Previously, a browser signed in as both admin and player
+received the admin list response (`profiles`) instead of its own `profile`, leaving
+Coupon identity fields empty. Invalid bearer tokens still fail closed; intentional
+admin PATCH operations retain their authorization. Unexpected profile responses
+now display an error rather than masquerading as unfinished profile setup.
+
+Champions League is displayed below Match scores at the bottom of Table. Main
+navigation has Home, Coupon, Table and History only. Existing Champions League
+links and the Home signup button open Table and scroll to the league section.
+Validation: 93 Node tests and production build passed; no database migration needed.
