@@ -202,3 +202,16 @@ local PostgreSQL/staging connection configured; downloading temporary database
 verification tooling timed out. No production records, auth settings or deployment
 were changed. Retain the migrated schema if rolling the app back: new unclaimed
 profiles must be exported/reconciled before any destructive schema downgrade.
+
+### Deployment verification — 13 December 2026
+
+The migration was subsequently validated against the connected Supabase database
+inside a rolled-back transaction, then committed with the same preservation checks.
+All four existing profiles and both private entry links were retained; coupon
+entries, archive snapshots and league week/scoring JSON were unchanged by migration.
+The new claims table and RPC permissions were verified private. Recovery copies of
+profiles, entry links, league records and the previous submission RPC are retained
+in the restricted `rig_account_backup_20261212` schema (anon access denied).
+Vercel built release commit `13d24cd` successfully in Preview; the deployed preview
+account screen exposes password sign-in, registration, recovery and email-code access.
+The earlier staging SQL fixture suite and real inbox/device tests remain unperformed.
