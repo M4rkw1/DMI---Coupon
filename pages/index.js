@@ -1,6 +1,6 @@
 import { playerDestination } from '../lib/playerNavigation.mjs';
 import { loadCouponState } from '../lib/loadCouponState.mjs';
-import ChampionsLeague, { AnnualSignup } from '../components/ChampionsLeague';
+import { AnnualSignup } from '../components/ChampionsLeague';
 import PlayerAccount, { usePlayerAccount } from '../components/PlayerAccount';
 import PlayerProfilesAdmin from '../components/PlayerProfilesAdmin';
 import { accountsEnabled, playerToken } from '../lib/playerAuth';
@@ -564,10 +564,8 @@ export default function Home() {
   const draftKey = `rig-coupon-draft:${entryWeekId}${account.session ? ':' + account.session.user.id : ''}`;
   useEffect(() => { if (msg) window.scrollTo({ top: 0 }); }, [msg]);
 
-  const [leagueJump, setLeagueJump] = useState(0);
   function navigate(next) {
     setTab(playerDestination(next));
-    if (next === 'champions league') setLeagueJump(n => n + 1);
     setMsg('');
     window.location.hash = encodeURIComponent(next);
     window.scrollTo({ top: 0 });
@@ -578,17 +576,11 @@ export default function Home() {
       let value = '';
       try { value = decodeURIComponent(window.location.hash.slice(1)); } catch {}
       setTab(allowed.includes(value) ? playerDestination(value) : 'home');
-      if (value === 'champions league') setLeagueJump(n => n + 1);
     };
     syncTab();
     window.addEventListener('hashchange', syncTab);
     return () => window.removeEventListener('hashchange', syncTab);
   }, []);
-  useEffect(() => {
-    if (tab === 'leaderboard' && leagueReleased && window.location.hash === '#champions%20league') {
-      document.getElementById('champions-league')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [tab, leagueReleased, leagueJump, entryWeekId]);
   useEffect(() => {
     if (!entryWeekId || account.loading || draftWeek.current === draftKey) return;
     let draft = { name: '', department: '', predictions: {} };
@@ -956,7 +948,7 @@ async function adminAction(action, payload) {
             pot={pot}
             unpaidEntries={outstandingPayments(state, parseKickoff)}
             upcomingEntryWeeks={upcomingEntryWeeks}
-          /><section className="playerPanel"><div className="playerSectionHeading"><h2>Match scores</h2></div><MatchList fixtures={fixtures} settings={settings} formatKickoff={formatKickoff} /></section>{leagueReleased && <div id="champions-league" style={{scrollMarginTop:100}}><ChampionsLeague account={account} onNavigate={navigate} /></div>}</>
+          /><section className="playerPanel"><div className="playerSectionHeading"><h2>Match scores</h2></div><MatchList fixtures={fixtures} settings={settings} formatKickoff={formatKickoff} /></section></>
         )}
 
         {tab === 'historic winners' && (

@@ -229,3 +229,7 @@ Champions League is displayed below Match scores at the bottom of Table. Main
 navigation has Home, Coupon, Table and History only. Existing Champions League
 links and the Home signup button open Table and scroll to the league section.
 Validation: 93 Node tests and production build passed; no database migration needed.
+
+### Table section removal
+
+Removed the Champions League section from Table at the owner’s request. Home signup and existing Champions League links now open My account, where annual signup remains available. Competition records are unchanged. All 93 automated tests and the production build passed; live sign-out/re-login verification awaits player sign-in in the test browser.

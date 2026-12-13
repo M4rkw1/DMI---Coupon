@@ -23,8 +23,8 @@ test('missing screen data and invalid saved choices fall back safely', () => {
   for (const value of ['auto','right','standard']) assert.equal(navigationPreference(value),value);
 });
 
-test('Champions League links display the Table tab while normal destinations stay unchanged',async()=>{
+test('Champions League links display My account while normal destinations stay unchanged',async()=>{
  const {playerDestination}=await import('../lib/playerNavigation.mjs');
- assert.equal(playerDestination('champions league'),'leaderboard');
+ assert.equal(playerDestination('champions league'),'account');
  for(const tab of ['home','enter coupon','leaderboard','historic winners','account'])assert.equal(playerDestination(tab),tab);
 });
