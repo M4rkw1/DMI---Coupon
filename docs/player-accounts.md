@@ -233,3 +233,7 @@ Validation: 93 Node tests and production build passed; no database migration nee
 ### Table section removal
 
 Removed the Champions League section from Table at the owner’s request. Home signup and existing Champions League links now open My account, where annual signup remains available. Competition records are unchanged. All 93 automated tests and the production build passed; live sign-out/re-login verification awaits player sign-in in the test browser.
+
+### History placement
+
+The Champions League weekly points table now appears at the very top of History, above the season standings and historic coupon winners. Home signup still opens My account. No database or scoring changes.

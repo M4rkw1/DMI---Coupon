@@ -1,5 +1,5 @@
 import { ANNUAL_MEMBERSHIP_FEE, ANNUAL_FEE_LABEL, ANNUAL_WEEKLY_EQUIVALENT } from '../lib/annualConfig.mjs';
-import { AdminWeeklyLeagueTable } from './ChampionsLeague';
+import { AdminWeeklyLeagueTable, WeeklyLeagueTable } from './ChampionsLeague';
 import { useEffect, useState } from 'react';
 import { standings } from '../lib/annualLeague.mjs';
 
@@ -11,7 +11,7 @@ export function PublicAnnualLeague() {
  const [league,setLeague]=useState(null);
  useEffect(()=>{let live=true;fetch('/api/annual-league?view=public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(live)setLeague(j)}).catch(()=>{});return()=>{live=false}},[]);
  if(!league?.released)return null;
- return <section className="playerPanel annualLeague"><p className="playerEyebrow">YOUR CREW. YOUR SEASON.</p><h2>2027 Winners League</h2>{league.illustrative && <p className="annualNote"><strong>ILLUSTRATIVE PREVIEW</strong> · Matched results from 22 past coupons. Shown as a 2027 season example; assumes all 35 people paid {ANNUAL_FEE_LABEL}. The pot is hypothetical.</p>}<Summary pot={league.pot} weeks={league.weeks} count={league.standings.length}/><LeagueTable rows={league.standings}/><p className="annualNote">Equal points share a position. Each tied finisher receives the full bonus: 5 for the highest score, 3 for the next distinct score and 2 for the third. Everyone also earns 1 participation point. Annual prize ties require an agreed rule before the season starts.</p></section>
+ return <section className="playerPanel annualLeague"><WeeklyLeagueTable league={league}/><p className="playerEyebrow">YOUR CREW. YOUR SEASON.</p><h2>2027 Champions League standings</h2>{league.illustrative && <p className="annualNote"><strong>ILLUSTRATIVE PREVIEW</strong> · Matched results from 22 past coupons. Shown as a 2027 season example; assumes all 35 people paid {ANNUAL_FEE_LABEL}. The pot is hypothetical.</p>}<Summary pot={league.pot} weeks={league.weeks} count={league.standings.length}/><LeagueTable rows={league.standings}/><p className="annualNote">Equal points share a position. Each tied finisher receives the full bonus: 5 for the highest score, 3 for the next distinct score and 2 for the third. Everyone also earns 1 participation point. Annual prize ties require an agreed rule before the season starts.</p></section>
 }
 export default function AnnualLeagueAdmin({admin,state}) {
  const [leaguePanel,setLeaguePanel]=useState('members');
